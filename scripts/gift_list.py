@@ -9,7 +9,8 @@ Uso:
   gift_list.py remove TERMO [--all]
 
 `remove` casa TERMO (sem diferenciar maiúsculas/acentos) com o título ou com o
-id MLB do link. Imagens que ficarem sem uso em app/assets são apagadas.
+id MLB do link. `add` insere no topo; --position N põe o item na posição N
+(um N maior que a lista põe no fim). Imagens que ficarem sem uso em app/assets são apagadas.
 """
 import argparse
 import html
@@ -149,12 +150,12 @@ def cmd_add(a):
             sys.exit(f"já está na lista: {title}")
     card = build_card(a, download_image(a.image_url))
     cards = items(s)
-    if a.position and 1 <= a.position <= len(cards):
-        at = cards[a.position - 1][0]
-    elif cards:
-        at = cards[-1][1]
-    else:
+    if not cards:
         sys.exit("não achei a lista de cards em app/index.html")
+    if 1 <= a.position <= len(cards):
+        at = cards[a.position - 1][0]
+    else:
+        at = cards[-1][1]
     s = update_count(s[:at] + card + s[at:])
     write(s)
     print(f"adicionado: {a.title} ({len(items(s))} produtos)")
@@ -197,7 +198,7 @@ def main():
     ad.add_argument("--seller")
     ad.add_argument("--official", action="store_true")
     ad.add_argument("--image-url", required=True)
-    ad.add_argument("--position", type=int)
+    ad.add_argument("--position", type=int, default=1)
     ad.set_defaults(func=cmd_add)
     rm = sub.add_parser("remove")
     rm.add_argument("term")

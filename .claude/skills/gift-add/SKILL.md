@@ -37,7 +37,7 @@ scripts/gift_list.py add \
 ```
 
 - Preços com ponto decimal (`1299.90`). Sem `--discount`, o script calcula o desconto a partir de `--old-price`.
-- Sem `--position`, o item vai para o fim da lista. `--position 1` coloca no topo.
+- Sem `--position`, o item vai para o topo da lista. `--position N` coloca na posição N; um N maior que a lista coloca no fim.
 - O script recusa um produto que já esteja na lista (compara os ids MLB do link).
 
 ## 3. Conferir e reportar
