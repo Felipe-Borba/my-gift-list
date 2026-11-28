@@ -1,6 +1,5 @@
 # Sandbox para agentes de IA — adaptado do .devcontainer oficial do Claude Code
-# (github.com/anthropics/claude-code), com o spec-kit (github.com/github/spec-kit)
-# como harness de desenvolvimento. Divergências da referência documentadas no README.
+# (github.com/anthropics/claude-code). Divergências da referência documentadas no README.
 #
 # Base trixie (Debian 13, glibc 2.41): bookworm (glibc 2.36) não roda o binário
 # oficial do rtk em arm64 (exige glibc >=2.39) — ex.: Docker Desktop/OrbStack em
@@ -61,19 +60,12 @@ ENV PATH=$PATH:/usr/local/share/npm-global/bin
 
 RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}
 
-# spec-kit: uv + CLI `specify` instalados no build (rede livre nesta fase; em runtime
-# o firewall só libera GitHub, de onde vêm os upgrades via `specify self upgrade`).
-# Versão fixada para build reprodutível — para atualizar, suba o ARG abaixo.
-ARG SPECKIT_VERSION=v0.9.5
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh && \
-  /home/$USERNAME/.local/bin/uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@${SPECKIT_VERSION}
-ENV PATH=$PATH:/home/node/.local/bin
-
 # rtk (github.com/rtk-ai/rtk): proxy de CLI que filtra/compacta saída de comandos
 # Bash antes de chegar no contexto do agente. Binário oficial pré-compilado —
 # exige glibc >=2.39 em arm64, por isso a base trixie acima. Instala em
-# ~/.local/bin (mesmo diretório do uv/specify, já no PATH). Versão fixada para
-# build reprodutível — para atualizar, suba o ARG abaixo.
+# ~/.local/bin. Versão fixada para build reprodutível — para atualizar, suba o
+# ARG abaixo.
+ENV PATH=$PATH:/home/node/.local/bin
 ARG RTK_VERSION=v0.43.0
 RUN curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | RTK_VERSION=${RTK_VERSION} sh
 

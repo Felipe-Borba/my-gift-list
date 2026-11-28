@@ -1,4 +1,4 @@
-// Sandbox para rodar agentes de IA com autonomia total, com spec-kit como harness.
+// Sandbox para rodar agentes de IA com autonomia total.
 // Requer Docker Desktop ou OrbStack. Abrir com "Dev Containers: Reopen in Container".
 {
   "name": "Sandbox do agente",
@@ -42,8 +42,8 @@
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=delegated",
   "workspaceFolder": "/workspace",
   "forwardPorts": [3000],
-  // Inicializa o spec-kit na primeira criação (idempotente) e instala deps se houver
-  "postCreateCommand": "bash .devcontainer/setup-speckit.sh",
+  // Primeira criação: deps do projeto, rtk e config do Claude Code (idempotente)
+  "postCreateCommand": "bash .devcontainer/setup.sh",
   // O firewall roda a cada start; sem ele o container fica com rede aberta
   "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
   "waitFor": "postStartCommand"

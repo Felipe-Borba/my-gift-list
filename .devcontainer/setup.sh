@@ -1,18 +1,9 @@
 #!/bin/bash
-# Inicializa o spec-kit no workspace na primeira criação do container e instala
-# deps do projeto, se houver. Roda inteiro no postCreateCommand.
+# Setup da primeira criação do container: deps do projeto (se houver), rtk e
+# config do Claude Code. Roda inteiro no postCreateCommand.
 set -euo pipefail
 
 cd /workspace
-
-if [ -d .specify ]; then
-  echo "spec-kit já inicializado (.specify/ existe) — nada a fazer."
-else
-  # --force: necessário porque o repo já tem conteúdo (não está vazio); o guard
-  # acima (.specify já existe) é quem garante a idempotência, não esta flag.
-  specify init --here --force --integration claude
-  echo "spec-kit inicializado. Comece pelo /speckit-constitution dentro do Claude Code."
-fi
 
 if [ -f package.json ]; then
   npm install
