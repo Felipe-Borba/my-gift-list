@@ -7,6 +7,7 @@ Minha lista de presentes: uma página estática com produtos do Mercado Livre, p
 - `scripts/gift_list.py list`: lista os itens
 - `scripts/gift_list.py add --url ... --title ... --price ... --image-url ...`: adiciona um item
 - `scripts/gift_list.py remove <nome ou id MLB>`: remove um item
+- `scripts/gift_list.py move <nome ou id MLB> [--position N]`: move um item (sem `--position`, vai para o topo)
 
 No Claude Code também há as skills `/gift-add <link do ML>` e `/gift-remove <item>`.
 

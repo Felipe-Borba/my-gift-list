@@ -7,10 +7,11 @@ Uso:
                    [--old-price 499.90] [--discount 30] [--seller NOME]
                    [--official] [--position N]
   gift_list.py remove TERMO [--all]
+  gift_list.py move TERMO [--position N]
 
-`remove` casa TERMO (sem diferenciar maiúsculas/acentos) com o título ou com o
+`remove` e `move` casam TERMO (sem diferenciar maiúsculas/acentos) com o título ou com o
 id MLB do link. `add` insere no topo; --position N põe o item na posição N
-(um N maior que a lista põe no fim). Imagens que ficarem sem uso em app/assets são apagadas.
+(um N maior que a lista põe no fim); `move` usa a mesma regra. Imagens que ficarem sem uso em app/assets são apagadas.
 """
 import argparse
 import html
@@ -161,18 +162,23 @@ def cmd_add(a):
     print(f"adicionado: {a.title} ({len(items(s))} produtos)")
 
 
-def cmd_remove(a):
-    s = read()
-    term = norm(a.term)
-    term_id = a.term.replace("-", "").upper()
+def find(s, raw, allow_many=False):
+    term = norm(raw)
+    term_id = raw.replace("-", "").upper()
     hits = [it for it in items(s) if term in norm(it[2]) or term_id in mlb_ids(it[3])]
     if not hits:
-        sys.exit(f"nenhum item casa com {a.term!r}")
-    if len(hits) > 1 and not a.all:
-        print(f"{len(hits)} itens casam com {a.term!r}; refine o termo ou use --all:", file=sys.stderr)
+        sys.exit(f"nenhum item casa com {raw!r}")
+    if len(hits) > 1 and not allow_many:
+        print(f"{len(hits)} itens casam com {raw!r}; refine o termo:", file=sys.stderr)
         for h in hits:
             print(f"  - {h[2]}", file=sys.stderr)
         sys.exit(1)
+    return hits
+
+
+def cmd_remove(a):
+    s = read()
+    hits = find(s, a.term, a.all)
     for start, end, *_ in sorted(hits, reverse=True):
         s = s[:start] + s[end:]
     s = update_count(s)
@@ -183,6 +189,17 @@ def cmd_remove(a):
             os.remove(os.path.join(ASSETS, img))
             print(f"  imagem apagada: app/assets/{img}")
     print(f"{len(items(s))} produtos")
+
+
+def cmd_move(a):
+    s = read()
+    start, end, title, _, _ = find(s, a.term)[0]
+    card = s[start:end]
+    s = s[:start] + s[end:]
+    cards = items(s)
+    at = cards[a.position - 1][0] if 1 <= a.position <= len(cards) else cards[-1][1]
+    write(s[:at] + card + s[at:])
+    print(f"movido: {title}")
 
 
 def main():
@@ -204,6 +221,10 @@ def main():
     rm.add_argument("term")
     rm.add_argument("--all", action="store_true")
     rm.set_defaults(func=cmd_remove)
+    mv = sub.add_parser("move")
+    mv.add_argument("term")
+    mv.add_argument("--position", type=int, default=1)
+    mv.set_defaults(func=cmd_move)
     a = p.parse_args()
     a.func(a)
 

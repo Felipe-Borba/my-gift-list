@@ -6,7 +6,7 @@ Página estática com a minha lista de presentes (produtos do Mercado Livre), pu
 
 - `app/index.html` — a página. Os cards foram copiados da wishlist do ML. Cada item é um `<li class="build-list__list-item">`.
 - `app/assets/` — imagens dos produtos e o CSS do ML.
-- `scripts/gift_list.py` — adiciona, remove e lista itens (`list`, `add`, `remove`). Use o script em vez de editar os cards à mão.
+- `scripts/gift_list.py` — adiciona, remove, move e lista itens (`list`, `add`, `remove`, `move`). Use o script em vez de editar os cards à mão.
 - `.github/workflows/pages.yml` — publica `app/` no GitHub Pages a cada push em `main` que mexa em `app/`.
 
 ## Como trabalhar neste projeto
